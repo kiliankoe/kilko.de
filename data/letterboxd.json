@@ -1297,6 +1297,25 @@
         "rating": 3.5,
         "tmdb_url": "https://www.themoviedb.org/movie/16716"
       }
+    },
+    "letterboxd-watch-1608634003": {
+      "id": "letterboxd-watch-1608634003",
+      "date": "2026-11-29T00:00:00.000Z",
+      "url": "https://letterboxd.com/kiliankoe/film/bad-apples-2025/",
+      "title": "Bad Apples (2025)",
+      "content_html": " <p>Watched on Sunday November 29, 2026.</p>",
+      "content_text": " Watched on Sunday November 29, 2026.",
+      "media": [
+        {
+          "url": "https://a.ltrbxd.com/resized/film-poster/1/0/8/3/3/3/1/1083331-bad-apples-2025-0-600-0-900-crop.jpg?v=046d341280",
+          "alt": "Bad Apples"
+        }
+      ],
+      "extra": {
+        "rating": 4.5,
+        "liked": true,
+        "tmdb_url": "https://www.themoviedb.org/movie/1198654"
+      }
     }
   }
 }
