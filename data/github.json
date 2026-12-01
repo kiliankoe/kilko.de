@@ -270,6 +270,27 @@
       },
       "url": "https://github.com/kiliankoe/trmnl-dvb",
       "title": "Open-sourced kiliankoe/trmnl-dvb"
+    },
+    "21740560666": {
+      "id": "21740560666",
+      "date": "2026-11-25T09:57:26Z",
+      "extra": {
+        "repo_name": "kiliankoe/cityscape",
+        "repo": {
+          "name": "kiliankoe/cityscape",
+          "description": "3D-printable relief of Dresden",
+          "language": "Python",
+          "stars": 3,
+          "forks": 0,
+          "topics": [
+            "3d-printing",
+            "dresden",
+            "geodata"
+          ]
+        }
+      },
+      "url": "https://github.com/kiliankoe/cityscape",
+      "title": "Open-sourced kiliankoe/cityscape"
     }
   },
   "meta": {
@@ -426,6 +447,18 @@
           "public-transport",
           "trmnl-plugin",
           "vvo"
+        ]
+      },
+      "kiliankoe/cityscape": {
+        "name": "kiliankoe/cityscape",
+        "description": "3D-printable relief of Dresden",
+        "language": "Python",
+        "stars": 3,
+        "forks": 0,
+        "topics": [
+          "3d-printing",
+          "dresden",
+          "geodata"
         ]
       }
     }
