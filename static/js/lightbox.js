@@ -27,7 +27,9 @@
   });
 
   document
-    .querySelectorAll(".feed-item-media img, .review-image, .media-info > img")
+    .querySelectorAll(
+      ".feed-item-media img, .review-image, .media-info > img, .e-content img",
+    )
     .forEach(function (img) {
       img.classList.add("lightbox-target");
       img.addEventListener("click", function () {

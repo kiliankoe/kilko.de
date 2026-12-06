@@ -100,6 +100,17 @@ img.rounded {
   margin: 0 auto;
 }
 
+// Several images in one paragraph form a row, e.g. two photos side by side.
+.e-content p:has(>img + img) {
+  display: flex;
+  gap: 0.5rem;
+
+  >img {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
 // Scoped to the page-level wrapper only — nested sections (e.g. Zola's
 // footnotes <section class="footnotes">) must not inherit this layout.
 body>section {
