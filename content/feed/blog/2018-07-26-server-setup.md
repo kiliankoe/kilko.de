@@ -6,7 +6,9 @@ path = "blog/server-setup"
 tags = ["traefik", "self-hosting", "homelab", "docker"]
 +++
 
-In the [last post](/paperless) I hinted towards how I used docker-compose to run all the services I need on my server. Since someone asked me to describe it in a little more detail I'll do just that in this post. It would probably also make sense to document it a bit for myself as I know that I'm going to forget parts of it at some point 🙈
+_Edit (2026-12-06)_: This setup has since been replaced, see [Configuring my Macs and servers with Nix](/blog/nix-setup).
+
+In the [last post](/blog/paperless) I hinted towards how I used docker-compose to run all the services I need on my server. Since someone asked me to describe it in a little more detail I'll do just that in this post. It would probably also make sense to document it a bit for myself as I know that I'm going to forget parts of it at some point 🙈
 
 The basic gist is that everything runs in a docker container and exposes only what's necessary to the public web (and not directly by itself). Using docker to orchestrate everything has the benefit of not having to worry about dependencies or unsupported systems (to a certain degree at least) and leads to minimal overhead when trying out new stuff or updating existing services.
 
@@ -16,10 +18,10 @@ On a sidenote: I host my stuff on a VM provisioned from [Hetzner](https://www.he
 
 Holding most of it together is the fantastic [traefik](https://traefik.io), a simple reverse-proxy with everything built-in that I need here. It runs in it's own docker container and comes with a minimal config that I'll go into in a second. The reason I run it at all is because it comes with two amazing features that make it perfect for the job:
 
-* For one it connects directly to the docker socket on the host machine and therefore discovers new services instantly and by itself.
-* It automatically handles registering TLS certificates with Let's Encrypt with literally *zero* overhead on my end.
+- For one it connects directly to the docker socket on the host machine and therefore discovers new services instantly and by itself.
+- It automatically handles registering TLS certificates with Let's Encrypt with literally _zero_ overhead on my end.
 
-What we're going to do is configure a docker network - let's call it *web* - that every service will be placed into that's actually connected to the internet. Since this network will be service agnostic we'll create it as an external network directly with the docker cli.
+What we're going to do is configure a docker network - let's call it _web_ - that every service will be placed into that's actually connected to the internet. Since this network will be service agnostic we'll create it as an external network directly with the docker cli.
 
 ```bash
 $ docker network create web
@@ -28,7 +30,7 @@ $ docker network create web
 Now we can create a new docker-compose file for traefik that looks something like this.
 
 ```yaml
-version: '3'
+version: "3"
 
 services:
   app:
@@ -50,7 +52,7 @@ networks:
     external: true
 ```
 
-This describes a new service based on the official traefik image, which is restarted automatically if it stops, exposes ports 80 (HTTP), 443 (HTTPS) and 8080 (dashboard) directly, has a few mounted volumes and is part of the *web* network. For the network to be picked up by docker-compose we need to explicitly list it in a networks section below.
+This describes a new service based on the official traefik image, which is restarted automatically if it stops, exposes ports 80 (HTTP), 443 (HTTPS) and 8080 (dashboard) directly, has a few mounted volumes and is part of the _web_ network. For the network to be picked up by docker-compose we need to explicitly list it in a networks section below.
 
 Ports 80 and 443 are pretty self explanatory, but 8080 is where traefik hosts its own dashboard by default. You can also choose to go about that differently, but that's the traefik default. I actually configured the dashboard to be shown on port 443 of a subdomain of my choosing behind a basic auth challenge, so that it's not entirely open to the public, but you can do whatever you like.
 
@@ -112,7 +114,7 @@ As examples we're going to configure two web-facing services. Instances of [gite
 Gitea is rather easy to set up, since it requires no other services besides itself. Let's go straight for the docker-compose file.
 
 ```yaml
-version: '3'
+version: "3"
 
 services:
   app:
@@ -156,7 +158,7 @@ TLS is configured automatically by traefik on the first request (which might the
 Huginn is slightly more complex since we're going to need two services. The application itself and a database.
 
 ```yaml
-version: '3'
+version: "3"
 
 services:
   app:
@@ -198,7 +200,7 @@ networks:
     external: true
 ```
 
-The key difference is that we obviously need to create both services, the main application and a postgres database. Since docker-compose doesn't place both of these containers in a new network of their own by default **if** there's already a network present (the *web* network), we also have to explicitly create a new network (I'm calling it *internal*) so that these services can connect to each other. Notice however how the database is *not* a part of the web network, there's no reason for it to be accessible from the outside.
+The key difference is that we obviously need to create both services, the main application and a postgres database. Since docker-compose doesn't place both of these containers in a new network of their own by default **if** there's already a network present (the _web_ network), we also have to explicitly create a new network (I'm calling it _internal_) so that these services can connect to each other. Notice however how the database is _not_ a part of the web network, there's no reason for it to be accessible from the outside.
 
 And that's also already it for this case as well 👌
 
