@@ -41,11 +41,9 @@ All of this was printed on a Bambu Lab X1C in plain PLA. First a test at 50% siz
 
 ![the small white test print in my hand, with a cat in the background](/img/brain-test-print.jpg)
 
-And then the real thing at full size, in a slightly more fitting color.
+And then the real thing at full size (click an image to zoom), in a slightly more fitting color.
 
-![one half of the full-size print next to a banana-shaped ruler labeled 'Banana for Scale'](/img/brain-banana.jpg)
-
-![the print held up against a window, some light shining through it](/img/brain-window.jpg)
+![half of the full-size print next to a banana-shaped ruler labeled 'Banana for Scale'](/img/brain-banana.jpg) ![the full-size print sitting on a wooden table in the sun](/img/brain-table.jpg) ![the print held up against a window, some light shining through it](/img/brain-window.jpg)
 
 I sent a few pictures to the researchers afterwards and they liked it so much that they were planning to buy a 3D printer themselves.
 
