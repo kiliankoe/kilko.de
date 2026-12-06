@@ -6,10 +6,10 @@
 // status).
 
 import { fetchJson, fetchText } from "../lib/http.ts";
+import { type FeedItem, loadState, saveState } from "../lib/model.ts";
 import { parseRssItems, type RssItem } from "../lib/rss.ts";
 import { sanitizeHtml, stripHtml } from "../lib/sanitize.ts";
 import { escapeHtml } from "./bluesky.ts";
-import { type FeedItem, loadState, saveState } from "../lib/model.ts";
 
 const FEED_URL = "https://bookwyrm.social/user/kilian/rss";
 const COLLAPSE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
@@ -33,15 +33,14 @@ export function mapRssItem(item: RssItem): FeedItem | null {
   const review = title.match(/^Review of "(.+)" \((\d(?:\.\d)?) stars?\)(?:: (.+))?$/);
   if (review) {
     const [, book, rating, rawReviewTitle] = review;
-    const reviewTitle = rawReviewTitle && rawReviewTitle !== "None"
-      ? rawReviewTitle
-      : undefined;
+    const reviewTitle = rawReviewTitle && rawReviewTitle !== "None" ? rawReviewTitle : undefined;
     // rating-only statuses have a "rated X: N stars" description and a
     // literal "None" review title — both are redundant with the stars
     const isRatingOnly = /^rated\b.*\bstars?$/.test(stripHtml(description).trim());
     const body = !isRatingOnly ? sanitizeHtml(description) : "";
     // the review's own title leads the body, keeping the item title the book
-    const content = (reviewTitle ? `<p><strong>${escapeHtml(reviewTitle)}</strong></p>` : "") + body;
+    const content =
+      (reviewTitle ? `<p><strong>${escapeHtml(reviewTitle)}</strong></p>` : "") + body;
     return {
       id,
       date,
@@ -57,8 +56,8 @@ export function mapRssItem(item: RssItem): FeedItem | null {
     };
   }
 
-  const finished = title.match(/finished reading (.+?) by (.+)$/i) ??
-    title.match(/finished reading (.+)$/i);
+  const finished =
+    title.match(/finished reading (.+?) by (.+)$/i) ?? title.match(/finished reading (.+)$/i);
   if (finished) {
     const book = finished[1].trim();
     const author = finished[2] ? cleanAuthor(finished[2]) : undefined;
@@ -84,14 +83,15 @@ export function collapseFinishedIntoRatings(items: Record<string, FeedItem>): vo
 
   for (const rating of all) {
     if (!rating.extra?.rating || rating.deleted) continue;
-    const twin = all.find((other) =>
-      other !== rating &&
-      !other.deleted &&
-      !other.extra?.rating &&
-      other.extra?.book_id &&
-      other.extra.book_id === rating.extra?.book_id &&
-      Math.abs(new Date(other.date).getTime() - new Date(rating.date).getTime()) <
-        COLLAPSE_WINDOW_MS
+    const twin = all.find(
+      (other) =>
+        other !== rating &&
+        !other.deleted &&
+        !other.extra?.rating &&
+        other.extra?.book_id &&
+        other.extra.book_id === rating.extra?.book_id &&
+        Math.abs(new Date(other.date).getTime() - new Date(rating.date).getTime()) <
+          COLLAPSE_WINDOW_MS,
     );
     if (!twin) continue;
     twin.collapsed_into = rating.id;
@@ -160,14 +160,15 @@ async function fetchBookMeta(
   bookId: string,
 ): Promise<BookMeta | null> {
   state.meta ??= {};
-  const books = (state.meta.books ??= {}) as Record<string, BookMeta | null>;
-  const authors = (state.meta.authors ??= {}) as Record<string, string | null>;
+  state.meta.books ??= {};
+  const books = state.meta.books as Record<string, BookMeta | null>;
+  state.meta.authors ??= {};
+  const authors = state.meta.authors as Record<string, string | null>;
   if (bookId in books) return books[bookId];
   try {
-    const book = await fetchJson<BookwyrmBook>(
-      `https://bookwyrm.social/book/${bookId}`,
-      { Accept: "application/json" },
-    );
+    const book = await fetchJson<BookwyrmBook>(`https://bookwyrm.social/book/${bookId}`, {
+      Accept: "application/json",
+    });
     const names: string[] = [];
     for (const authorUrl of book.authors ?? []) {
       const name = await fetchAuthorName(authors, authorUrl);

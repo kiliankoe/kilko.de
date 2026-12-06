@@ -4,6 +4,8 @@
 // mirrored — rehosting other people's images is a copyright gray zone, own
 // photos are not.
 
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+
 const MEDIA_ROOT = new URL("../../static/media/", import.meta.url);
 
 // GitHub hard-rejects files over 100 MB (and warns from 50); big videos stay
@@ -19,7 +21,12 @@ export function extensionFor(url: string): string {
   return ".jpg";
 }
 
-export function localMediaPath(source: string, itemId: string, index: number, originUrl: string): string {
+export function localMediaPath(
+  source: string,
+  itemId: string,
+  index: number,
+  originUrl: string,
+): string {
   return `/media/${source}/${itemId}-${index}${extensionFor(originUrl)}`;
 }
 
@@ -37,24 +44,23 @@ export async function mirrorMedia(
     }
     const localPath = localMediaPath(source, itemId, index, entry.url);
     const file = new URL(`${source}/${itemId}-${index}${extensionFor(entry.url)}`, MEDIA_ROOT);
-    try {
-      Deno.statSync(file);
+    if (existsSync(file)) {
       result.push({ ...entry, url: localPath });
-      continue; // already downloaded
-    } catch (_) {
-      // not yet downloaded
+      continue;
     }
     try {
       const response = await fetch(entry.url);
       if (!response.ok) throw new Error(`${response.status}`);
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes.byteLength > MAX_BYTES) {
-        console.log(`media ${entry.url}: ${Math.round(bytes.byteLength / 1024 / 1024)} MB > cap — keeping origin URL`);
+        console.log(
+          `media ${entry.url}: ${Math.round(bytes.byteLength / 1024 / 1024)} MB > cap — keeping origin URL`,
+        );
         result.push(entry);
         continue;
       }
-      Deno.mkdirSync(new URL(`${source}/`, MEDIA_ROOT), { recursive: true });
-      Deno.writeFileSync(file, bytes);
+      mkdirSync(new URL(`${source}/`, MEDIA_ROOT), { recursive: true });
+      writeFileSync(file, bytes);
       result.push({ ...entry, url: localPath });
     } catch (error) {
       console.error(`media ${entry.url}: ${error} — keeping origin URL`);

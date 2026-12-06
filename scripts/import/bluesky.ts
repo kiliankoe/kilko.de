@@ -2,10 +2,10 @@
 // importer so cross-posts can be merged (see lib/dedup.ts) — the duplicate is
 // kept in state with merged_into set and surfaces as also_on on the host item.
 
-import { fetchJson } from "../lib/http.ts";
 import { isCrossPost } from "../lib/dedup.ts";
-import { type FeedItem, loadState, saveState, statsPatch } from "../lib/model.ts";
+import { fetchJson } from "../lib/http.ts";
 import { mirrorMedia } from "../lib/media.ts";
+import { type FeedItem, loadState, saveState, statsPatch } from "../lib/model.ts";
 import { assembleThreads } from "./mastodon.ts";
 
 const API = "https://public.api.bsky.app/xrpc";
@@ -85,10 +85,7 @@ export function atUriToWebUrl(uri: string, handle: string): string {
 }
 
 export function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
 export function textToHtml(text: string): string {
@@ -123,9 +120,7 @@ export function recordToHtml(record: BskyRecord): string {
     if (byteStart < cursor) continue; // overlapping facet — skip
     html += escapeHtml(decoder.decode(bytes.slice(cursor, byteStart)));
     const inner = decoder.decode(bytes.slice(byteStart, byteEnd));
-    const feature = facet.features?.find((f) =>
-      f.$type.startsWith("app.bsky.richtext.facet#")
-    );
+    const feature = facet.features?.find((f) => f.$type.startsWith("app.bsky.richtext.facet#"));
     if (feature?.$type === "app.bsky.richtext.facet#link" && feature.uri) {
       html += `<a href="${feature.uri}" rel="nofollow noopener">${escapeHtml(linkLabel(inner, feature.uri))}</a>`;
     } else if (feature?.$type === "app.bsky.richtext.facet#mention" && feature.did) {
@@ -176,9 +171,9 @@ export function mapPost(post: BskyPostView): FeedItem {
       ...(card ? { card } : {}),
       ...(selfThread
         ? {
-          in_reply_to: post.record.reply!.parent!.uri.split("/").pop(),
-          reply_root: post.record.reply!.root!.uri.split("/").pop(),
-        }
+            in_reply_to: post.record.reply!.parent!.uri.split("/").pop(),
+            reply_root: post.record.reply!.root!.uri.split("/").pop(),
+          }
         : {}),
     },
     id: rkey,
@@ -261,8 +256,8 @@ export async function importBluesky(): Promise<void> {
   for (const id of isNew) {
     const item = state.items[id];
     if (item.thread_root || item.merged_into) continue;
-    const twin = mastodonItems.find((m) =>
-      !m.deleted && !m.merged_into && !m.thread_root && isCrossPost(m, item)
+    const twin = mastodonItems.find(
+      (m) => !m.deleted && !m.merged_into && !m.thread_root && isCrossPost(m, item),
     );
     if (twin) item.merged_into = `mastodon/${twin.id}`;
   }

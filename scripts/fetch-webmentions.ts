@@ -2,6 +2,7 @@
 // keyed by target path, for build-time display on original items.
 // Requires WEBMENTION_IO_TOKEN (from https://webmention.io/settings).
 
+import { writeFileSync } from "node:fs";
 import { fetchJson } from "./lib/http.ts";
 import { sanitizeHtml } from "./lib/sanitize.ts";
 
@@ -34,14 +35,13 @@ export function groupByTarget(entries: Jf2Entry[]): Record<string, TargetMention
   const result: Record<string, TargetMentions> = {};
   for (const entry of entries) {
     const path = new URL(entry["wm-target"]).pathname;
-    const target = (result[path] ??= { likes: [], reposts: [], replies: [] });
+    result[path] ??= { likes: [], reposts: [], replies: [] };
+    const target = result[path];
     const mention: Mention = {
       url: entry.url,
       published: entry.published,
       author: entry.author,
-      content_html: entry.content?.html
-        ? sanitizeHtml(entry.content.html)
-        : undefined,
+      content_html: entry.content?.html ? sanitizeHtml(entry.content.html) : undefined,
     };
     switch (entry["wm-property"]) {
       case "like-of":
@@ -60,10 +60,10 @@ export function groupByTarget(entries: Jf2Entry[]): Record<string, TargetMention
 }
 
 if (import.meta.main) {
-  const token = Deno.env.get("WEBMENTION_IO_TOKEN");
+  const token = process.env.WEBMENTION_IO_TOKEN;
   if (!token) {
     console.error("WEBMENTION_IO_TOKEN not set");
-    Deno.exit(1);
+    process.exit(1);
   }
 
   const entries: Jf2Entry[] = [];
@@ -75,9 +75,6 @@ if (import.meta.main) {
     if (response.children.length < 1000) break;
   }
 
-  Deno.writeTextFileSync(
-    OUTPUT,
-    JSON.stringify(groupByTarget(entries), null, 2) + "\n",
-  );
+  writeFileSync(OUTPUT, `${JSON.stringify(groupByTarget(entries), null, 2)}\n`);
   console.log(`webmentions: ${entries.length} mentions for ${DOMAIN}`);
 }

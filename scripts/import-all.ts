@@ -2,11 +2,12 @@
 // the markdown under content/feed/. Order matters: Mastodon before Bluesky,
 // since cross-post dedup matches new Bluesky posts against Mastodon items.
 
-import { importMastodon } from "./import/mastodon.ts";
+import { generateContent } from "./generate-content.ts";
 import { importBluesky } from "./import/bluesky.ts";
-import { importGithub } from "./import/github.ts";
 import { importBookwyrm } from "./import/bookwyrm.ts";
+import { importGithub } from "./import/github.ts";
 import { importLetterboxd } from "./import/letterboxd.ts";
+import { importMastodon } from "./import/mastodon.ts";
 
 const importers: [string, () => Promise<void>][] = [
   ["mastodon", importMastodon],
@@ -26,13 +27,6 @@ for (const [name, run] of importers) {
   }
 }
 
-const generate = new Deno.Command(Deno.execPath(), {
-  args: ["run", "--allow-read", "--allow-write", "scripts/generate-content.ts"],
-}).outputSync();
-console.log(new TextDecoder().decode(generate.stdout).trim());
-if (!generate.success) {
-  console.error(new TextDecoder().decode(generate.stderr));
-  Deno.exit(1);
-}
+generateContent();
 
-if (failures === importers.length) Deno.exit(1);
+if (failures === importers.length) process.exit(1);

@@ -1,9 +1,9 @@
 // Imports watched/rated films from letterboxd.com/kiliankoe via RSS.
 
 import { fetchText } from "../lib/http.ts";
+import { type FeedItem, loadState, saveState } from "../lib/model.ts";
 import { parseRssItems, type RssItem } from "../lib/rss.ts";
 import { sanitizeHtml, stripHtml } from "../lib/sanitize.ts";
-import { type FeedItem, loadState, saveState } from "../lib/model.ts";
 
 const FEED_URL = "https://letterboxd.com/kiliankoe/rss/";
 
@@ -28,8 +28,8 @@ export function mapRssItem(item: RssItem): FeedItem | null {
   const date = watchedDate
     ? new Date(watchedDate).toISOString()
     : pubDate
-    ? new Date(pubDate).toISOString()
-    : undefined;
+      ? new Date(pubDate).toISOString()
+      : undefined;
   if (!date) return null;
 
   const poster = description.match(/<img src="([^"]+)"/)?.[1];

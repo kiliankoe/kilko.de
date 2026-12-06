@@ -15,7 +15,8 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             zola
-            deno
+            nodejs_24
+            pnpm
           ];
         };
       });

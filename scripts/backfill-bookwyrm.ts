@@ -3,11 +3,11 @@
 // objects through the same logic as the RSS importer, adds anything missing
 // to the state, then runs the normal import for book metadata + collapse.
 
-import { fetchJson } from "./lib/http.ts";
-import { stripHtml } from "./lib/sanitize.ts";
-import { type RssItem } from "./lib/rss.ts";
-import { loadState, saveState } from "./lib/model.ts";
 import { importBookwyrm, mapRssItem } from "./import/bookwyrm.ts";
+import { fetchJson } from "./lib/http.ts";
+import { loadState, saveState } from "./lib/model.ts";
+import type { RssItem } from "./lib/rss.ts";
+import { stripHtml } from "./lib/sanitize.ts";
 
 const OUTBOX = "https://bookwyrm.social/user/kilian/outbox";
 
@@ -37,8 +37,9 @@ if (import.meta.main) {
   let added = 0;
   let seen = 0;
 
-  let pageUrl: string | undefined =
-    (await fetchJson<{ first: string }>(OUTBOX, { Accept: "application/json" })).first;
+  let pageUrl: string | undefined = (
+    await fetchJson<{ first: string }>(OUTBOX, { Accept: "application/json" })
+  ).first;
 
   while (pageUrl) {
     const page: {
@@ -48,9 +49,10 @@ if (import.meta.main) {
 
     for (const entry of page.orderedItems ?? []) {
       // BookWyrm lists bare Notes; boosts wrap/reference other objects
-      const object = "content" in entry
-        ? entry as OutboxObject
-        : (entry as { object?: OutboxObject | string }).object;
+      const object =
+        "content" in entry
+          ? (entry as OutboxObject)
+          : (entry as { object?: OutboxObject | string }).object;
       if (!object || typeof object !== "object") continue;
       seen++;
       const rssItem = outboxObjectToRssItem(object);

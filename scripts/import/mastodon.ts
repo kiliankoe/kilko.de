@@ -4,9 +4,9 @@
 // segments (see assembleThreads).
 
 import { fetchJson } from "../lib/http.ts";
-import { sanitizeHtml, stripHtml } from "../lib/sanitize.ts";
-import { type FeedItem, loadState, saveState, statsPatch } from "../lib/model.ts";
 import { mirrorMedia } from "../lib/media.ts";
+import { type FeedItem, loadState, saveState, statsPatch } from "../lib/model.ts";
+import { sanitizeHtml, stripHtml } from "../lib/sanitize.ts";
 
 const INSTANCE = "https://chaos.social";
 const ACCOUNT = "kilian";
@@ -41,9 +41,7 @@ interface MastodonStatus {
 // chaos.social-style quote posts start with a paragraph "RE: <link to post>";
 // when the link targets one of our own statuses it's a thread continuation.
 export function reQuoteTarget(contentHtml: string): string | undefined {
-  return contentHtml.match(
-    /^\s*<p>RE:\s*<a href="https?:\/\/[^"]+\/(\d+)"/,
-  )?.[1];
+  return contentHtml.match(/^\s*<p>RE:\s*<a href="https?:\/\/[^"]+\/(\d+)"/)?.[1];
 }
 
 export function stripReQuotePrefix(contentHtml: string): string {
@@ -54,19 +52,18 @@ export function mapStatus(status: MastodonStatus): FeedItem {
   const content_html = sanitizeHtml(status.content);
   const card = status.card;
   const hasCard = card?.type === "link" && card.url && !card.url.includes("kilko.de");
-  const selfReply = status.in_reply_to_id &&
-    status.in_reply_to_account_id === status.account.id;
+  const selfReply = status.in_reply_to_id && status.in_reply_to_account_id === status.account.id;
   const reTarget = reQuoteTarget(content_html);
   const extra = {
     ...(hasCard
       ? {
-        card: {
-          url: card!.url,
-          title: card!.title || card!.url,
-          description: card!.description || undefined,
-          image: card!.image ?? undefined,
-        },
-      }
+          card: {
+            url: card!.url,
+            title: card!.title || card!.url,
+            description: card!.description || undefined,
+            image: card!.image ?? undefined,
+          },
+        }
       : {}),
     ...(selfReply ? { in_reply_to: status.in_reply_to_id } : {}),
     ...(reTarget ? { re_target: reTarget } : {}),
@@ -95,10 +92,7 @@ export function isFeedWorthy(status: MastodonStatus): boolean {
   if (status.reblog) return false;
   // replies to *other* accounts stay out; self-replies are thread segments
   // (compare account ids, not handles — threader learned that the hard way)
-  if (
-    status.in_reply_to_id &&
-    status.in_reply_to_account_id !== status.account.id
-  ) return false;
+  if (status.in_reply_to_id && status.in_reply_to_account_id !== status.account.id) return false;
   // loop guard: never re-import posts that reference the site itself
   if (status.content.includes("kilko.de")) return false;
   return true;
@@ -111,9 +105,7 @@ export function assembleThreads(items: Record<string, FeedItem>): void {
   for (const item of Object.values(items)) item.thread_root = undefined;
 
   const parentOf = (item: FeedItem): FeedItem | undefined => {
-    const parentId = (item.extra?.in_reply_to ?? item.extra?.re_target) as
-      | string
-      | undefined;
+    const parentId = (item.extra?.in_reply_to ?? item.extra?.re_target) as string | undefined;
     if (!parentId) return undefined;
     const parent = items[parentId];
     return parent && !parent.deleted ? parent : undefined;

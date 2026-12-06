@@ -1,11 +1,12 @@
-import { assertEquals } from "jsr:@std/assert";
-import * as mastodon from "./mastodon.ts";
-import * as bluesky from "./bluesky.ts";
-import * as github from "./github.ts";
-import * as bookwyrm from "./bookwyrm.ts";
-import * as letterboxd from "./letterboxd.ts";
-import { parseRssItems } from "../lib/rss.ts";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import { itemToMarkdown, safeSlug } from "../generate-content.ts";
+import { parseRssItems } from "../lib/rss.ts";
+import * as bluesky from "./bluesky.ts";
+import * as bookwyrm from "./bookwyrm.ts";
+import * as github from "./github.ts";
+import * as letterboxd from "./letterboxd.ts";
+import * as mastodon from "./mastodon.ts";
 
 const mastodonStatus = {
   id: "114882259",
@@ -20,24 +21,25 @@ const mastodonStatus = {
   favourites_count: 3,
   reblogs_count: 1,
   replies_count: 2,
-  media_attachments: [
-    { type: "image", url: "https://cdn.example/pic.jpg", description: "a pic" },
-  ],
+  media_attachments: [{ type: "image", url: "https://cdn.example/pic.jpg", description: "a pic" }],
 };
 
-Deno.test("mastodon mapStatus produces a sanitized feed item", () => {
+test("mastodon mapStatus produces a sanitized feed item", () => {
   const item = mastodon.mapStatus(mastodonStatus);
-  assertEquals(item.id, "114882259");
-  assertEquals(item.content_text?.trim(), "Hello world");
-  assertEquals(item.media, [{ url: "https://cdn.example/pic.jpg", alt: "a pic" }]);
-  assertEquals(item.stats, { favs: 3, boosts: 1, replies: 2 });
+  assert.deepStrictEqual(item.id, "114882259");
+  assert.deepStrictEqual(item.content_text?.trim(), "Hello world");
+  assert.deepStrictEqual(item.media, [{ url: "https://cdn.example/pic.jpg", alt: "a pic" }]);
+  assert.deepStrictEqual(item.stats, { favs: 3, boosts: 1, replies: 2 });
 });
 
-Deno.test("mastodon filters replies, boosts, non-public, and loop posts", () => {
-  assertEquals(mastodon.isFeedWorthy(mastodonStatus), true);
-  assertEquals(mastodon.isFeedWorthy({ ...mastodonStatus, visibility: "unlisted" }), false);
+test("mastodon filters replies, boosts, non-public, and loop posts", () => {
+  assert.deepStrictEqual(mastodon.isFeedWorthy(mastodonStatus), true);
+  assert.deepStrictEqual(
+    mastodon.isFeedWorthy({ ...mastodonStatus, visibility: "unlisted" }),
+    false,
+  );
   // replies to others stay out; self-replies (thread continuations) stay in
-  assertEquals(
+  assert.deepStrictEqual(
     mastodon.isFeedWorthy({
       ...mastodonStatus,
       in_reply_to_id: "1",
@@ -45,7 +47,7 @@ Deno.test("mastodon filters replies, boosts, non-public, and loop posts", () => 
     }),
     false,
   );
-  assertEquals(
+  assert.deepStrictEqual(
     mastodon.isFeedWorthy({
       ...mastodonStatus,
       in_reply_to_id: "1",
@@ -53,8 +55,8 @@ Deno.test("mastodon filters replies, boosts, non-public, and loop posts", () => 
     }),
     true,
   );
-  assertEquals(mastodon.isFeedWorthy({ ...mastodonStatus, reblog: {} }), false);
-  assertEquals(
+  assert.deepStrictEqual(mastodon.isFeedWorthy({ ...mastodonStatus, reblog: {} }), false);
+  assert.deepStrictEqual(
     mastodon.isFeedWorthy({
       ...mastodonStatus,
       content: '<p>new post <a href="https://kilko.de/feed/posts/x/">x</a></p>',
@@ -66,13 +68,13 @@ Deno.test("mastodon filters replies, boosts, non-public, and loop posts", () => 
 const RE_HTML =
   '<p>RE: <a href="https://chaos.social/@kilian/100" rel="nofollow noopener"><span class="invisible">https://</span><span class="ellipsis">chaos.social/@kilian/1</span><span class="invisible">00</span></a></p><p>More thoughts.</p>';
 
-Deno.test("mastodon RE-quote detection and prefix stripping", () => {
-  assertEquals(mastodon.reQuoteTarget(RE_HTML), "100");
-  assertEquals(mastodon.reQuoteTarget("<p>Regular post</p>"), undefined);
-  assertEquals(mastodon.stripReQuotePrefix(RE_HTML), "<p>More thoughts.</p>");
+test("mastodon RE-quote detection and prefix stripping", () => {
+  assert.deepStrictEqual(mastodon.reQuoteTarget(RE_HTML), "100");
+  assert.deepStrictEqual(mastodon.reQuoteTarget("<p>Regular post</p>"), undefined);
+  assert.deepStrictEqual(mastodon.stripReQuotePrefix(RE_HTML), "<p>More thoughts.</p>");
 });
 
-Deno.test("assembleThreads resolves chains, RE-quotes, and guards cycles", () => {
+test("assembleThreads resolves chains, RE-quotes, and guards cycles", () => {
   const item = (
     id: string,
     date: string,
@@ -96,38 +98,41 @@ Deno.test("assembleThreads resolves chains, RE-quotes, and guards cycles", () =>
     "401": item("401", "2026-07-06", { in_reply_to: "400" }),
   };
   mastodon.assembleThreads(items);
-  assertEquals(items["101"].thread_root, "100");
-  assertEquals(items["102"].thread_root, "100");
-  assertEquals(items["103"].thread_root, "100");
-  assertEquals(items["100"].thread_root, undefined);
-  assertEquals(items["200"].thread_root, undefined);
-  assertEquals(items["300"].thread_root, undefined);
+  assert.deepStrictEqual(items["101"].thread_root, "100");
+  assert.deepStrictEqual(items["102"].thread_root, "100");
+  assert.deepStrictEqual(items["103"].thread_root, "100");
+  assert.deepStrictEqual(items["100"].thread_root, undefined);
+  assert.deepStrictEqual(items["200"].thread_root, undefined);
+  assert.deepStrictEqual(items["300"].thread_root, undefined);
 });
 
 const bskyPost = {
   uri: "at://did:plc:abc123/app.bsky.feed.post/3kxyz",
   author: { handle: "kilian.io" },
-  record: { text: "Hello from bsky\nsecond line https://example.com", createdAt: "2026-07-25T10:12:00.000Z" },
+  record: {
+    text: "Hello from bsky\nsecond line https://example.com",
+    createdAt: "2026-07-25T10:12:00.000Z",
+  },
   likeCount: 2,
   repostCount: 1,
   replyCount: 0,
   quoteCount: 1,
 };
 
-Deno.test("bluesky mapPost converts at-uri, linkifies, and merges quote count", () => {
+test("bluesky mapPost converts at-uri, linkifies, and merges quote count", () => {
   const item = bluesky.mapPost(bskyPost);
-  assertEquals(item.id, "3kxyz");
-  assertEquals(item.url, "https://bsky.app/profile/kilian.io/post/3kxyz");
-  assertEquals(item.stats, { likes: 2, reposts: 2, replies: 0 });
-  assertEquals(
+  assert.deepStrictEqual(item.id, "3kxyz");
+  assert.deepStrictEqual(item.url, "https://bsky.app/profile/kilian.io/post/3kxyz");
+  assert.deepStrictEqual(item.stats, { likes: 2, reposts: 2, replies: 0 });
+  assert.deepStrictEqual(
     item.content_html,
     '<p>Hello from bsky<br>second line <a href="https://example.com" rel="nofollow noopener">https://example.com</a></p>',
   );
 });
 
-Deno.test("bluesky filters reposts and foreign replies, keeps self-threads", () => {
-  assertEquals(bluesky.isFeedWorthy({ post: bskyPost }), true);
-  assertEquals(bluesky.isFeedWorthy({ post: bskyPost, reason: {} }), false);
+test("bluesky filters reposts and foreign replies, keeps self-threads", () => {
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: bskyPost }), true);
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: bskyPost, reason: {} }), false);
   const foreignReply = {
     ...bskyPost,
     record: {
@@ -138,7 +143,7 @@ Deno.test("bluesky filters reposts and foreign replies, keeps self-threads", () 
       },
     },
   };
-  assertEquals(bluesky.isFeedWorthy({ post: foreignReply }), false);
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: foreignReply }), false);
   const selfReply = {
     ...bskyPost,
     record: {
@@ -149,13 +154,13 @@ Deno.test("bluesky filters reposts and foreign replies, keeps self-threads", () 
       },
     },
   };
-  assertEquals(bluesky.isFeedWorthy({ post: selfReply }), true);
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: selfReply }), true);
   const mapped = bluesky.mapPost(selfReply);
-  assertEquals(mapped.extra?.in_reply_to, "3root");
-  assertEquals(mapped.extra?.reply_root, "3root");
+  assert.deepStrictEqual(mapped.extra?.in_reply_to, "3root");
+  assert.deepStrictEqual(mapped.extra?.reply_root, "3root");
 });
 
-Deno.test("bluesky recordToHtml keeps the original link text when it isn't truncated", () => {
+test("bluesky recordToHtml keeps the original link text when it isn't truncated", () => {
   // "AGENTS.md" got auto-linked by Bluesky — the post never said "https://AGENTS.md"
   const text = "Why did we go with AGENTS.md and not robots.txt?";
   const start = text.indexOf("AGENTS.md");
@@ -169,13 +174,13 @@ Deno.test("bluesky recordToHtml keeps the original link text when it isn't trunc
       },
     ],
   });
-  assertEquals(
+  assert.deepStrictEqual(
     html,
     '<p>Why did we go with <a href="https://AGENTS.md" rel="nofollow noopener">AGENTS.md</a> and not robots.txt?</p>',
   );
 });
 
-Deno.test("bluesky recordToHtml renders full URLs from facets (byte offsets)", () => {
+test("bluesky recordToHtml renders full URLs from facets (byte offsets)", () => {
   // "schöne Seite: example.com/foo…" — text shows a truncated link; the facet
   // (with UTF-8 byte offsets shifted by the umlaut) holds the full URL
   const text = "schöne Seite: example.com/foo… #zola";
@@ -193,17 +198,19 @@ Deno.test("bluesky recordToHtml renders full URLs from facets (byte offsets)", (
       },
       {
         index: { byteStart: linkStart, byteEnd: linkEnd },
-        features: [{ $type: "app.bsky.richtext.facet#link", uri: "https://example.com/foo/very/long/path" }],
+        features: [
+          { $type: "app.bsky.richtext.facet#link", uri: "https://example.com/foo/very/long/path" },
+        ],
       },
     ],
   });
-  assertEquals(
+  assert.deepStrictEqual(
     html,
     '<p>schöne Seite: <a href="https://example.com/foo/very/long/path" rel="nofollow noopener">https://example.com/foo/very/long/path</a> <a href="https://bsky.app/hashtag/zola" rel="nofollow noopener">#zola</a></p>',
   );
 });
 
-Deno.test("bluesky recordToHtml expands links truncated with an ASCII ellipsis", () => {
+test("bluesky recordToHtml expands links truncated with an ASCII ellipsis", () => {
   const text = "see github.com/nix-communit...";
   const start = text.indexOf("github.com");
   const html = bluesky.recordToHtml({
@@ -212,25 +219,35 @@ Deno.test("bluesky recordToHtml expands links truncated with an ASCII ellipsis",
     facets: [
       {
         index: { byteStart: start, byteEnd: text.length },
-        features: [{ $type: "app.bsky.richtext.facet#link", uri: "https://github.com/nix-community/nh/pull/395" }],
+        features: [
+          {
+            $type: "app.bsky.richtext.facet#link",
+            uri: "https://github.com/nix-community/nh/pull/395",
+          },
+        ],
       },
     ],
   });
-  assertEquals(
+  assert.deepStrictEqual(
     html,
     '<p>see <a href="https://github.com/nix-community/nh/pull/395" rel="nofollow noopener">https://github.com/nix-community/nh/pull/395</a></p>',
   );
 });
 
-Deno.test("bluesky externalCard captures link previews, skips kilko.de", () => {
+test("bluesky externalCard captures link previews, skips kilko.de", () => {
   const withCard = {
     ...bskyPost,
     embed: {
       $type: "app.bsky.embed.external#view",
-      external: { uri: "https://example.com/article", title: "An Article", description: "Words", thumb: "https://cdn/thumb.jpg" },
+      external: {
+        uri: "https://example.com/article",
+        title: "An Article",
+        description: "Words",
+        thumb: "https://cdn/thumb.jpg",
+      },
     },
   };
-  assertEquals(bluesky.externalCard(withCard), {
+  assert.deepStrictEqual(bluesky.externalCard(withCard), {
     url: "https://example.com/article",
     title: "An Article",
     description: "Words",
@@ -243,11 +260,11 @@ Deno.test("bluesky externalCard captures link previews, skips kilko.de", () => {
       external: { uri: "https://kilko.de/feed/posts/x/", title: "x" },
     },
   };
-  assertEquals(bluesky.externalCard(ownCard), undefined);
-  assertEquals(bluesky.externalCard(bskyPost), undefined);
+  assert.deepStrictEqual(bluesky.externalCard(ownCard), undefined);
+  assert.deepStrictEqual(bluesky.externalCard(bskyPost), undefined);
 });
 
-Deno.test("mastodon captures link preview cards", () => {
+test("mastodon captures link preview cards", () => {
   const withCard = {
     ...mastodonStatus,
     card: {
@@ -258,37 +275,44 @@ Deno.test("mastodon captures link preview cards", () => {
       type: "link",
     },
   };
-  assertEquals(mastodon.mapStatus(withCard).extra?.card, {
+  assert.deepStrictEqual(mastodon.mapStatus(withCard).extra?.card, {
     url: "https://example.com/article",
     title: "An Article",
     description: "Words",
     image: "https://cdn/preview.png",
   });
-  assertEquals(mastodon.mapStatus(mastodonStatus).extra, undefined);
+  assert.deepStrictEqual(mastodon.mapStatus(mastodonStatus).extra, undefined);
 });
 
-Deno.test("bluesky loop guard catches kilko.de in facets and link cards", () => {
+test("bluesky loop guard catches kilko.de in facets and link cards", () => {
   const facetPost = {
     ...bskyPost,
     record: {
       ...bskyPost.record,
       text: "new post!",
-      facets: [{
-        features: [{ $type: "app.bsky.richtext.facet#link", uri: "https://kilko.de/feed/posts/x/" }],
-      }],
+      facets: [
+        {
+          features: [
+            { $type: "app.bsky.richtext.facet#link", uri: "https://kilko.de/feed/posts/x/" },
+          ],
+        },
+      ],
     },
   };
-  assertEquals(bluesky.isFeedWorthy({ post: facetPost }), false);
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: facetPost }), false);
 
   const cardPost = {
     ...bskyPost,
     record: {
       ...bskyPost.record,
       text: "new post!",
-      embed: { $type: "app.bsky.embed.external", external: { uri: "https://kilko.de/feed/posts/x/" } },
+      embed: {
+        $type: "app.bsky.embed.external",
+        external: { uri: "https://kilko.de/feed/posts/x/" },
+      },
     },
   };
-  assertEquals(bluesky.isFeedWorthy({ post: cardPost }), false);
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: cardPost }), false);
 
   const otherCard = {
     ...bskyPost,
@@ -298,10 +322,10 @@ Deno.test("bluesky loop guard catches kilko.de in facets and link cards", () => 
       embed: { $type: "app.bsky.embed.external", external: { uri: "https://example.com/" } },
     },
   };
-  assertEquals(bluesky.isFeedWorthy({ post: otherCard }), true);
+  assert.deepStrictEqual(bluesky.isFeedWorthy({ post: otherCard }), true);
 });
 
-Deno.test("github mapEvent keeps releases and foreign merged PRs only", () => {
+test("github mapEvent keeps releases and foreign merged PRs only", () => {
   const release = github.mapEvent({
     id: "1",
     type: "ReleaseEvent",
@@ -317,12 +341,9 @@ Deno.test("github mapEvent keeps releases and foreign merged PRs only", () => {
       },
     },
   });
-  assertEquals(release?.title, "Released kiliankoe/dvb v1.0.0");
-  assertEquals(release?.extra?.repo_name, "kiliankoe/dvb");
-  assertEquals(
-    release?.content_html,
-    "<p>## Changes<br>- fixed &lt;a&gt; handling</p>",
-  );
+  assert.deepStrictEqual(release?.title, "Released kiliankoe/dvb v1.0.0");
+  assert.deepStrictEqual(release?.extra?.repo_name, "kiliankoe/dvb");
+  assert.deepStrictEqual(release?.content_html, "<p>## Changes<br>- fixed &lt;a&gt; handling</p>");
 
   const push = github.mapEvent({
     id: "2",
@@ -331,7 +352,7 @@ Deno.test("github mapEvent keeps releases and foreign merged PRs only", () => {
     repo: { name: "kiliankoe/dvb" },
     payload: {},
   });
-  assertEquals(push, null);
+  assert.deepStrictEqual(push, null);
 
   const ownPr = github.mapEvent({
     id: "3",
@@ -343,7 +364,7 @@ Deno.test("github mapEvent keeps releases and foreign merged PRs only", () => {
       pull_request: { html_url: "https://x", title: "Fix", merged: true },
     },
   });
-  assertEquals(ownPr, null);
+  assert.deepStrictEqual(ownPr, null);
 
   const foreignPr = github.mapEvent({
     id: "4",
@@ -355,16 +376,16 @@ Deno.test("github mapEvent keeps releases and foreign merged PRs only", () => {
       pull_request: { html_url: "https://x", title: "Fix a bug", merged: true },
     },
   });
-  assertEquals(foreignPr?.title, "Merged PR in someoneelse/project: Fix a bug");
+  assert.deepStrictEqual(foreignPr?.title, "Merged PR in someoneelse/project: Fix a bug");
 });
 
-Deno.test("github releaseNotesHtml truncates long notes", () => {
-  assertEquals(github.releaseNotesHtml(null), undefined);
-  assertEquals(github.releaseNotesHtml("  "), undefined);
+test("github releaseNotesHtml truncates long notes", () => {
+  assert.deepStrictEqual(github.releaseNotesHtml(null), undefined);
+  assert.deepStrictEqual(github.releaseNotesHtml("  "), undefined);
   const long = "x".repeat(600);
   const html = github.releaseNotesHtml(long)!;
-  assertEquals(html.includes("…"), true);
-  assertEquals(html.length < 520, true);
+  assert.deepStrictEqual(html.includes("…"), true);
+  assert.deepStrictEqual(html.length < 520, true);
 });
 
 function bookwyrmRssItem(id: string, title: string, pubDate: string, description: string): string {
@@ -412,47 +433,47 @@ ${bookwyrmRssItem(
 
 const BOOKWYRM_TAGS = ["title", "link", "guid", "pubDate", "description"];
 
-Deno.test("bookwyrm maps ratings with clean titles and drops redundant content", () => {
+test("bookwyrm maps ratings with clean titles and drops redundant content", () => {
   const items = parseRssItems(bookwyrmRss, BOOKWYRM_TAGS);
   const rating = bookwyrm.mapRssItem(items[0]);
-  assertEquals(rating?.id, "101");
-  assertEquals(rating?.title, "I Who Have Never Known Men");
-  assertEquals(rating?.extra?.rating, 4);
-  assertEquals(rating?.extra?.book_id, "416044");
-  assertEquals(rating?.content_html, undefined);
+  assert.deepStrictEqual(rating?.id, "101");
+  assert.deepStrictEqual(rating?.title, "I Who Have Never Known Men");
+  assert.deepStrictEqual(rating?.extra?.rating, 4);
+  assert.deepStrictEqual(rating?.extra?.book_id, "416044");
+  assert.deepStrictEqual(rating?.content_html, undefined);
 });
 
-Deno.test("bookwyrm maps finished-reading with normalized title, skips started", () => {
+test("bookwyrm maps finished-reading with normalized title, skips started", () => {
   const items = parseRssItems(bookwyrmRss, BOOKWYRM_TAGS);
   const finished = bookwyrm.mapRssItem(items[1]);
-  assertEquals(finished?.title, "I Who Have Never Known Men by Jacqueline Harpman");
-  assertEquals(finished?.extra?.book_id, "416044");
-  assertEquals(finished?.content_html, undefined);
-  assertEquals(bookwyrm.mapRssItem(items[2]), null);
+  assert.deepStrictEqual(finished?.title, "I Who Have Never Known Men by Jacqueline Harpman");
+  assert.deepStrictEqual(finished?.extra?.book_id, "416044");
+  assert.deepStrictEqual(finished?.content_html, undefined);
+  assert.deepStrictEqual(bookwyrm.mapRssItem(items[2]), null);
   const series = bookwyrm.mapRssItem(items[3]);
-  assertEquals(series?.title, "Compulsory by Martha Wells");
+  assert.deepStrictEqual(series?.title, "Compulsory by Martha Wells");
 });
 
-Deno.test("bookwyrm keeps real review text", () => {
+test("bookwyrm keeps real review text", () => {
   const items = parseRssItems(bookwyrmRss, BOOKWYRM_TAGS);
   const review = bookwyrm.mapRssItem(items[4]);
-  assertEquals(review?.title, "Actual Review Book");
-  assertEquals(review?.extra?.rating, 3);
-  assertEquals(review?.content_html?.includes("<strong>Mixed feelings</strong>"), true);
-  assertEquals(review?.content_html?.includes("Long form thoughts"), true);
+  assert.deepStrictEqual(review?.title, "Actual Review Book");
+  assert.deepStrictEqual(review?.extra?.rating, 3);
+  assert.deepStrictEqual(review?.content_html?.includes("<strong>Mixed feelings</strong>"), true);
+  assert.deepStrictEqual(review?.content_html?.includes("Long form thoughts"), true);
 });
 
-Deno.test("bookwyrm collapses rating + finished-reading of the same book", () => {
+test("bookwyrm collapses rating + finished-reading of the same book", () => {
   const items = parseRssItems(bookwyrmRss, BOOKWYRM_TAGS)
     .map((item) => bookwyrm.mapRssItem(item))
     .filter((item) => item !== null);
   const byId = Object.fromEntries(items.map((item) => [item.id, item]));
   bookwyrm.collapseFinishedIntoRatings(byId);
   // the finished item is absorbed by the rating, which carries everything
-  assertEquals(byId["102"].collapsed_into, "101");
-  assertEquals(byId["101"].title, "I Who Have Never Known Men by Jacqueline Harpman");
+  assert.deepStrictEqual(byId["102"].collapsed_into, "101");
+  assert.deepStrictEqual(byId["101"].title, "I Who Have Never Known Men by Jacqueline Harpman");
   // a lone finished item stays untouched
-  assertEquals(byId["104"].collapsed_into, undefined);
+  assert.deepStrictEqual(byId["104"].collapsed_into, undefined);
 });
 
 const letterboxdRss = `<rss><channel>
@@ -472,26 +493,36 @@ const letterboxdRss = `<rss><channel>
 </item>
 </channel></rss>`;
 
-Deno.test("letterboxd maps diary entries with poster and rating", () => {
+test("letterboxd maps diary entries with poster and rating", () => {
   const items = parseRssItems(letterboxdRss, [
-    "title", "link", "guid", "pubDate", "description",
-    "letterboxd:filmTitle", "letterboxd:filmYear",
-    "letterboxd:memberRating", "letterboxd:watchedDate",
-    "letterboxd:rewatch", "letterboxd:memberLike", "tmdb:movieId",
+    "title",
+    "link",
+    "guid",
+    "pubDate",
+    "description",
+    "letterboxd:filmTitle",
+    "letterboxd:filmYear",
+    "letterboxd:memberRating",
+    "letterboxd:watchedDate",
+    "letterboxd:rewatch",
+    "letterboxd:memberLike",
+    "tmdb:movieId",
   ]);
   const item = letterboxd.mapRssItem(items[0]);
-  assertEquals(item?.title, "Dune: Part Three (2026)");
-  assertEquals(item?.extra?.rating, 4.5);
-  assertEquals(item?.extra?.rewatch, true);
-  assertEquals(item?.extra?.liked, true);
-  assertEquals(item?.extra?.tmdb_url, "https://www.themoviedb.org/movie/1234567");
-  assertEquals(item?.media, [{ url: "https://a.ltrbxd.com/poster.jpg", alt: "Dune: Part Three" }]);
-  assertEquals(item?.content_html?.includes("Stunning"), true);
-  assertEquals(item?.content_html?.includes("<img"), false);
-  assertEquals(item?.date, "2026-07-24T00:00:00.000Z");
+  assert.deepStrictEqual(item?.title, "Dune: Part Three (2026)");
+  assert.deepStrictEqual(item?.extra?.rating, 4.5);
+  assert.deepStrictEqual(item?.extra?.rewatch, true);
+  assert.deepStrictEqual(item?.extra?.liked, true);
+  assert.deepStrictEqual(item?.extra?.tmdb_url, "https://www.themoviedb.org/movie/1234567");
+  assert.deepStrictEqual(item?.media, [
+    { url: "https://a.ltrbxd.com/poster.jpg", alt: "Dune: Part Three" },
+  ]);
+  assert.deepStrictEqual(item?.content_html?.includes("Stunning"), true);
+  assert.deepStrictEqual(item?.content_html?.includes("<img"), false);
+  assert.deepStrictEqual(item?.date, "2026-07-24T00:00:00.000Z");
 });
 
-Deno.test("generate-content renders markdown with also_on for merged items", () => {
+test("generate-content renders markdown with also_on for merged items", () => {
   const md = itemToMarkdown(
     "mastodon",
     {
@@ -501,11 +532,20 @@ Deno.test("generate-content renders markdown with also_on for merged items", () 
       content_html: "<p>hi</p>",
       stats: { favs: 3 },
     },
-    [{ network: "bluesky", url: "https://bsky.app/profile/kilian.io/post/3kxyz", stats: { likes: 2 } }],
+    [
+      {
+        network: "bluesky",
+        url: "https://bsky.app/profile/kilian.io/post/3kxyz",
+        stats: { likes: 2 },
+      },
+    ],
   );
-  assertEquals(md.includes('origin_url = "https://chaos.social/@kilian/114882259"'), true);
-  assertEquals(md.includes("also_on = [{ network = \"bluesky\""), true);
-  assertEquals(md.includes('source = "mastodon"'), true);
-  assertEquals(safeSlug("letterboxd-watch-123456789"), "letterboxd-watch-123456789");
-  assertEquals(safeSlug("at://weird/UPPER"), "at-weird-upper");
+  assert.deepStrictEqual(
+    md.includes('origin_url = "https://chaos.social/@kilian/114882259"'),
+    true,
+  );
+  assert.deepStrictEqual(md.includes('also_on = [{ network = "bluesky"'), true);
+  assert.deepStrictEqual(md.includes('source = "mastodon"'), true);
+  assert.deepStrictEqual(safeSlug("letterboxd-watch-123456789"), "letterboxd-watch-123456789");
+  assert.deepStrictEqual(safeSlug("at://weird/UPPER"), "at-weird-upper");
 });

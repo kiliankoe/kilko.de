@@ -15,24 +15,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `pnpm import` is a built-in pnpm command, so scripts go through `run`.
       - name: Import all sources
-        run: deno run --allow-read --allow-write --allow-net --allow-env --allow-run scripts/import-all.ts
+        run: pnpm run import
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Refresh interaction stats
-        run: deno run --allow-read --allow-write --allow-net --allow-env scripts/fetch-interactions.ts
+        run: pnpm run interactions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fetch webmentions
         if: ${{ vars.WEBMENTIONS_ENABLED == 'true' }}
-        run: deno run --allow-read --allow-write --allow-net --allow-env scripts/fetch-webmentions.ts
+        run: pnpm run webmentions
         env:
           WEBMENTION_IO_TOKEN: ${{ secrets.WEBMENTION_IO_TOKEN }}
 

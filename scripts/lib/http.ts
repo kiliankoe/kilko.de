@@ -1,9 +1,6 @@
 const USER_AGENT = "kilko.de feed importer (+https://kilko.de)";
 
-export async function fetchJson<T>(
-  url: string,
-  headers: Record<string, string> = {},
-): Promise<T> {
+export async function fetchJson<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT, ...headers },
   });

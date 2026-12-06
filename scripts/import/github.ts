@@ -2,8 +2,8 @@
 // only covers ~90 days / 300 events — the state file preserves older history.
 
 import { fetchJson } from "../lib/http.ts";
-import { escapeHtml } from "./bluesky.ts";
 import { type FeedItem, loadState, saveState } from "../lib/model.ts";
+import { escapeHtml } from "./bluesky.ts";
 
 const USER = "kiliankoe";
 
@@ -66,9 +66,7 @@ export function mapEvent(event: GithubEvent): FeedItem | null {
     case "ReleaseEvent": {
       if (event.payload.action !== "published") return null;
       const release = event.payload.release!;
-      const name = release.name && release.name !== release.tag_name
-        ? ` — ${release.name}`
-        : "";
+      const name = release.name && release.name !== release.tag_name ? ` — ${release.name}` : "";
       return {
         ...base,
         url: release.html_url,
@@ -117,7 +115,8 @@ export async function fetchRepoMeta(
   fresh = false,
 ): Promise<RepoMeta | null> {
   state.meta ??= {};
-  const cache = (state.meta.repos ??= {}) as Record<string, RepoMeta | null>;
+  state.meta.repos ??= {};
+  const cache = state.meta.repos as Record<string, RepoMeta | null>;
   if (!fresh && repoName in cache) return cache[repoName];
   try {
     const repo = await fetchJson<{
@@ -140,9 +139,10 @@ export async function fetchRepoMeta(
       forks: repo.forks_count,
       topics: repo.topics?.length ? repo.topics : undefined,
       homepage: repo.homepage || undefined,
-      license: repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION"
-        ? repo.license.spdx_id
-        : undefined,
+      license:
+        repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION"
+          ? repo.license.spdx_id
+          : undefined,
     };
   } catch (error) {
     console.error(`github repo ${repoName}: ${error}`);
@@ -153,7 +153,7 @@ export async function fetchRepoMeta(
 
 export async function importGithub(): Promise<void> {
   const state = loadState("github");
-  const token = Deno.env.get("GITHUB_TOKEN");
+  const token = process.env.GITHUB_TOKEN;
   // the API caps at 300 events / 90 days; on active days a single page
   // covers mere hours, so always walk all three
   const events: GithubEvent[] = [];

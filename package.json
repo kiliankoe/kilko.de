@@ -1,0 +1,29 @@
+{
+  "name": "kilko.de",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "new": "node scripts/new.ts",
+    "import": "node scripts/import-all.ts",
+    "interactions": "node scripts/fetch-interactions.ts",
+    "webmentions": "node scripts/fetch-webmentions.ts",
+    "backfill-bookwyrm": "node scripts/backfill-bookwyrm.ts",
+    "test": "node --test 'scripts/**/*_test.ts'",
+    "typecheck": "tsc",
+    "check": "biome check"
+  },
+  "dependencies": {
+    "htmlparser2": "^12.0.0",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^24.19.4",
+    "@types/sanitize-html": "^2.16.2",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "pnpm@11.17.0"
+}

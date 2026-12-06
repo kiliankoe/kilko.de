@@ -3,16 +3,15 @@
 // flat inline tables, arrays of flat inline tables).
 
 export function tomlString(value: string): string {
-  return `"${
-    value
-      .replaceAll("\\", "\\\\")
-      .replaceAll('"', '\\"')
-      .replaceAll("\n", "\\n")
-      .replaceAll("\r", "\\r")
-      .replaceAll("\t", "\\t")
-      // control chars are invalid in TOML basic strings (and in XML feeds)
-      .replaceAll(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, " ")
-  }"`;
+  return `"${value
+    .replaceAll("\\", "\\\\")
+    .replaceAll('"', '\\"')
+    .replaceAll("\n", "\\n")
+    .replaceAll("\r", "\\r")
+    .replaceAll("\t", "\\t")
+    // control chars are invalid in TOML basic strings (and in XML feeds)
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
+    .replaceAll(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, " ")}"`;
 }
 
 export function tomlValue(value: unknown): string {

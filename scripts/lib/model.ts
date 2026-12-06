@@ -1,6 +1,8 @@
 // Shared shape for all imported feed items. data/<source>.json is the
 // canonical state; markdown under content/feed/ is regenerated from it.
 
+import { readFileSync, writeFileSync } from "node:fs";
+
 // Shaped like webmention.io's jf2 entries so templates can render native
 // interactions and webmentions with the same markup.
 export interface Interaction {
@@ -62,7 +64,7 @@ export function statsPatch(
 export function loadState(source: string): SourceState {
   const path = new URL(`../../data/${source}.json`, import.meta.url);
   try {
-    return JSON.parse(Deno.readTextFileSync(path));
+    return JSON.parse(readFileSync(path, "utf8"));
   } catch (_) {
     return { items: {} };
   }
@@ -70,5 +72,5 @@ export function loadState(source: string): SourceState {
 
 export function saveState(source: string, state: SourceState): void {
   const path = new URL(`../../data/${source}.json`, import.meta.url);
-  Deno.writeTextFileSync(path, JSON.stringify(state, null, 2) + "\n");
+  writeFileSync(path, `${JSON.stringify(state, null, 2)}\n`);
 }

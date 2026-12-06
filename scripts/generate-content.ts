@@ -1,9 +1,10 @@
 // Regenerates content/feed/<section>/*.md wholesale from data/*.json.
 // The markdown is a deterministic function of the state — never hand-edit it.
 
+import { readdirSync, rmSync, writeFileSync } from "node:fs";
+import { stripReQuotePrefix } from "./import/mastodon.ts";
 import { renderFrontmatter } from "./lib/frontmatter.ts";
 import { type FeedItem, loadState } from "./lib/model.ts";
-import { stripReQuotePrefix } from "./import/mastodon.ts";
 
 export const SOURCE_SECTIONS: Record<string, string> = {
   mastodon: "mastodon",
@@ -14,12 +15,18 @@ export const SOURCE_SECTIONS: Record<string, string> = {
 };
 
 export function safeSlug(id: string): string {
-  return id.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "");
+  return id
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
 }
 
 // Ordered thread continuations for a root item, with the "RE: <link>"
 // paragraph stripped — inside the merged thread it's just noise.
-export function threadSegments(item: FeedItem, all: FeedItem[]): {
+export function threadSegments(
+  item: FeedItem,
+  all: FeedItem[],
+): {
   url: string;
   date: string;
   content_html?: string;
@@ -31,9 +38,10 @@ export function threadSegments(item: FeedItem, all: FeedItem[]): {
     .map((segment) => ({
       url: segment.url,
       date: segment.date,
-      content_html: segment.content_html && segment.extra?.re_target
-        ? stripReQuotePrefix(segment.content_html)
-        : segment.content_html,
+      content_html:
+        segment.content_html && segment.extra?.re_target
+          ? stripReQuotePrefix(segment.content_html)
+          : segment.content_html,
       media: segment.media?.length ? segment.media : undefined,
     }));
 }
@@ -64,7 +72,7 @@ export function itemToMarkdown(
   });
 }
 
-if (import.meta.main) {
+export function generateContent(): void {
   const states = Object.fromEntries(
     Object.keys(SOURCE_SECTIONS).map((source) => [source, loadState(source)]),
   );
@@ -85,9 +93,9 @@ if (import.meta.main) {
 
   for (const [source, section] of Object.entries(SOURCE_SECTIONS)) {
     const dir = new URL(`../content/feed/${section}/`, import.meta.url);
-    for (const entry of Deno.readDirSync(dir)) {
-      if (entry.name.endsWith(".md") && entry.name !== "_index.md") {
-        Deno.removeSync(new URL(entry.name, dir));
+    for (const name of readdirSync(dir)) {
+      if (name.endsWith(".md") && name !== "_index.md") {
+        rmSync(new URL(name, dir));
       }
     }
     let count = 0;
@@ -97,7 +105,7 @@ if (import.meta.main) {
       if (item.thread_root) continue; // rendered as a segment of its root
       const filename = `${item.date.slice(0, 10)}-${safeSlug(item.id)}.md`;
       const alsoOn = alsoOnByHost.get(`${source}/${item.id}`) ?? [];
-      Deno.writeTextFileSync(
+      writeFileSync(
         new URL(filename, dir),
         itemToMarkdown(source, item, alsoOn, threadSegments(item, allItems)),
       );
@@ -106,3 +114,5 @@ if (import.meta.main) {
     console.log(`${source}: ${count} items → content/feed/${section}/`);
   }
 }
+
+if (import.meta.main) generateContent();

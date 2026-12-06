@@ -1,9 +1,11 @@
 // Scaffold a new authored feed item:
-//   deno task new post "Some Title"
-//   deno task new review "Dune: Part Three"
-//   deno task new link "Interesting Article"
-//   deno task new talk "My Talk"
-//   deno task new til "Zola sections can be transparent"
+//   pnpm run new post "Some Title"
+//   pnpm run new review "Dune: Part Three"
+//   pnpm run new link "Interesting Article"
+//   pnpm run new talk "My Talk"
+//   pnpm run new til "Zola sections can be transparent"
+
+import { existsSync, writeFileSync } from "node:fs";
 
 const TEMPLATES: Record<string, (title: string, slug: string) => string> = {
   post: (title, slug) => `+++
@@ -77,24 +79,18 @@ function today(): string {
 }
 
 if (import.meta.main) {
-  const [type, title] = Deno.args;
+  const [type, title] = process.argv.slice(2);
   if (!TEMPLATES[type] || !title) {
-    console.error(`usage: deno task new <${Object.keys(TEMPLATES).join("|")}> "Title"`);
-    Deno.exit(1);
+    console.error(`usage: pnpm run new <${Object.keys(TEMPLATES).join("|")}> "Title"`);
+    process.exit(1);
   }
   const slug = slugify(title);
   const filename = `${today()}-${slug}.md`;
-  const path = new URL(
-    `../content/feed/${SECTIONS[type]}/${filename}`,
-    import.meta.url,
-  );
-  try {
-    Deno.statSync(path);
+  const path = new URL(`../content/feed/${SECTIONS[type]}/${filename}`, import.meta.url);
+  if (existsSync(path)) {
     console.error(`${filename} already exists`);
-    Deno.exit(1);
-  } catch (_) {
-    // doesn't exist — good
+    process.exit(1);
   }
-  Deno.writeTextFileSync(path, TEMPLATES[type](title, slug));
+  writeFileSync(path, TEMPLATES[type](title, slug));
   console.log(`created content/feed/${SECTIONS[type]}/${filename}`);
 }

@@ -18,9 +18,7 @@ function decodeEntities(text: string): string {
 
 function elementText(item: string, tag: string): string | undefined {
   const escaped = tag.replaceAll(":", "\\:");
-  const match = item.match(
-    new RegExp(`<${escaped}[^>]*>([\\s\\S]*?)</${escaped}>`),
-  );
+  const match = item.match(new RegExp(`<${escaped}[^>]*>([\\s\\S]*?)</${escaped}>`));
   if (!match) return undefined;
   const inner = match[1].trim();
   const cdata = inner.match(/^<!\[CDATA\[([\s\S]*)\]\]>$/);

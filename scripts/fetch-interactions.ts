@@ -4,8 +4,10 @@
 // snapshot. Everything is shaped like webmention.io's jf2 entries so the
 // templates share markup with webmentions.
 
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { atUriToWebUrl, textToHtml } from "./import/bluesky.ts";
+import { fetchRepoMeta } from "./import/github.ts";
 import { fetchJson } from "./lib/http.ts";
-import { sanitizeHtml } from "./lib/sanitize.ts";
 import {
   type Interaction,
   type Interactions,
@@ -13,8 +15,7 @@ import {
   saveState,
   statsPatch,
 } from "./lib/model.ts";
-import { atUriToWebUrl, textToHtml } from "./import/bluesky.ts";
-import { fetchRepoMeta } from "./import/github.ts";
+import { sanitizeHtml } from "./lib/sanitize.ts";
 
 const WINDOW_DAYS = 30;
 const MASTODON_API = "https://chaos.social/api/v1";
@@ -70,10 +71,7 @@ interface BskyThreadNode {
   replies?: BskyThreadNode[];
 }
 
-export function flattenThread(
-  node: BskyThreadNode,
-  excludeHandle?: string,
-): Interaction[] {
+export function flattenThread(node: BskyThreadNode, excludeHandle?: string): Interaction[] {
   const replies: Interaction[] = [];
   for (const child of node.replies ?? []) {
     // own posts in the tree are thread continuations, not replies
@@ -167,10 +165,10 @@ async function refreshMastodon(): Promise<void> {
       );
       item.interactions = hasAny(item.stats)
         ? await fetchMastodonInteractions(
-          item.id,
-          MASTODON_API,
-          state.meta?.account_id as string | undefined,
-        )
+            item.id,
+            MASTODON_API,
+            state.meta?.account_id as string | undefined,
+          )
         : undefined;
       count++;
     } catch (error) {
@@ -238,7 +236,7 @@ async function refreshBluesky(): Promise<void> {
 // one-time snapshot — refresh them alongside the interaction counts.
 async function refreshGithub(): Promise<void> {
   const state = loadState("github");
-  const token = Deno.env.get("GITHUB_TOKEN") ?? undefined;
+  const token = process.env.GITHUB_TOKEN;
   const refreshed = new Set<string>();
   let count = 0;
   for (const item of Object.values(state.items)) {
@@ -265,9 +263,7 @@ export type SocialRef =
 
 export function parseSocialUrl(url: string): SocialRef | null {
   // both canonical mastodon URL shapes, any instance
-  const mastodon = url.match(
-    /^https?:\/\/([^\/]+)\/(?:@[^\/]+\/|users\/[^\/]+\/statuses\/)(\d+)\/?$/,
-  );
+  const mastodon = url.match(/^https?:\/\/([^/]+)\/(?:@[^/]+\/|users\/[^/]+\/statuses\/)(\d+)\/?$/);
   if (mastodon) {
     return {
       network: "mastodon",
@@ -277,7 +273,7 @@ export function parseSocialUrl(url: string): SocialRef | null {
     };
   }
   // the public XRPC endpoints accept handles inside at-uris
-  const bsky = url.match(/^https?:\/\/bsky\.app\/profile\/([^\/]+)\/post\/([^\/]+)\/?$/);
+  const bsky = url.match(/^https?:\/\/bsky\.app\/profile\/([^/]+)\/post\/([^/]+)\/?$/);
   if (bsky) {
     return {
       network: "bluesky",
@@ -299,7 +295,8 @@ export function pagePathFor(section: string, filename: string, markdown: string)
   // posts carry a path override placing them at /blog/<slug>/
   const path = markdown.match(/^path\s*=\s*"(.+)"$/m)?.[1];
   if (path) return `/${path.replace(/^\/|\/$/g, "")}/`;
-  const slug = markdown.match(/^slug\s*=\s*"(.+)"$/m)?.[1] ??
+  const slug =
+    markdown.match(/^slug\s*=\s*"(.+)"$/m)?.[1] ??
     filename.replace(/^\d{4}-\d{2}-\d{2}-/, "").replace(/\.md$/, "");
   return `/feed/${section}/${slug}/`;
 }
@@ -346,16 +343,16 @@ async function refreshSocialLinks(): Promise<void> {
   let count = 0;
   for (const section of sections) {
     const dir = new URL(`../content/feed/${section}/`, import.meta.url);
-    for (const entry of Deno.readDirSync(dir)) {
-      if (!entry.name.endsWith(".md") || entry.name === "_index.md") continue;
-      const markdown = Deno.readTextFileSync(new URL(entry.name, dir));
+    for (const name of readdirSync(dir)) {
+      if (!name.endsWith(".md") || name === "_index.md") continue;
+      const markdown = readFileSync(new URL(name, dir), "utf8");
       const links = extractSocialLinks(markdown);
       if (!links.length) continue;
       const entries = [];
       for (const link of links) {
         const ref = parseSocialUrl(link);
         if (!ref) {
-          console.error(`social: unrecognized URL ${link} in ${entry.name}`);
+          console.error(`social: unrecognized URL ${link} in ${name}`);
           continue;
         }
         try {
@@ -366,14 +363,14 @@ async function refreshSocialLinks(): Promise<void> {
         }
       }
       if (entries.length) {
-        result[pagePathFor(section, entry.name, markdown)] = entries;
+        result[pagePathFor(section, name, markdown)] = entries;
         count++;
       }
     }
   }
-  Deno.writeTextFileSync(
+  writeFileSync(
     new URL("../data/social-interactions.json", import.meta.url),
-    JSON.stringify(result, null, 2) + "\n",
+    `${JSON.stringify(result, null, 2)}\n`,
   );
   console.log(`social: ${count} authored items with social links`);
 }
