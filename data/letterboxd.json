@@ -1316,6 +1316,26 @@
         "liked": true,
         "tmdb_url": "https://www.themoviedb.org/movie/1198654"
       }
+    },
+    "letterboxd-watch-1617346301": {
+      "id": "letterboxd-watch-1617346301",
+      "date": "2026-12-05T00:00:00.000Z",
+      "url": "https://letterboxd.com/kiliankoe/film/soul-2020/1/",
+      "title": "Soul (2020)",
+      "content_html": " <p>Watched on Saturday December 5, 2026.</p>",
+      "content_text": " Watched on Saturday December 5, 2026.",
+      "media": [
+        {
+          "url": "https://a.ltrbxd.com/resized/film-poster/4/3/8/5/1/1/438511-soul-0-600-0-900-crop.jpg?v=8d0b74f9a8",
+          "alt": "Soul"
+        }
+      ],
+      "extra": {
+        "rating": 4,
+        "rewatch": true,
+        "liked": true,
+        "tmdb_url": "https://www.themoviedb.org/movie/508442"
+      }
     }
   }
 }
