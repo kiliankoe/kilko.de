@@ -1336,6 +1336,26 @@
         "liked": true,
         "tmdb_url": "https://www.themoviedb.org/movie/508442"
       }
+    },
+    "letterboxd-watch-1618586848": {
+      "id": "letterboxd-watch-1618586848",
+      "date": "2026-12-06T00:00:00.000Z",
+      "url": "https://letterboxd.com/kiliankoe/film/little-miss-sunshine/1/",
+      "title": "Little Miss Sunshine (2006)",
+      "content_html": " <p>Watched on Sunday December 6, 2026.</p>",
+      "content_text": " Watched on Sunday December 6, 2026.",
+      "media": [
+        {
+          "url": "https://a.ltrbxd.com/resized/sm/upload/h6/xm/om/q7/dOeM4R55TsAFBXCPNIDDMiJkePr-0-600-0-900-crop.jpg?v=09383296c6",
+          "alt": "Little Miss Sunshine"
+        }
+      ],
+      "extra": {
+        "rating": 4,
+        "rewatch": true,
+        "liked": true,
+        "tmdb_url": "https://www.themoviedb.org/movie/773"
+      }
     }
   }
 }
