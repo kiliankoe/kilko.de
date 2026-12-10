@@ -12,7 +12,7 @@ A read-it-later app for the iPhone, made for long reads on the iPhone Duo.
 
 ## Support
 
-Questions, problems or ideas? [Send me an email](mailto:me@kilian.io).
+Questions, problems or ideas? [Send me an email](mailto:folio@kilko.de).
 
 **How do I save an article?** Tap the Share button in Safari or another app and choose Folio. Or tap + in Folio and paste a link.
 

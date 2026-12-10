@@ -20,4 +20,4 @@ If you share analytics with app developers in your iPhone's settings, Apple also
 
 ## Contact
 
-Folio is made by Kilian Koeltzsch. [Send me an email](mailto:me@kilian.io) with any questions.
+Folio is made by Kilian Koeltzsch. [Send me an email](mailto:folio@kilko.de) with any questions.
