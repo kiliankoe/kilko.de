@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{# An app's page and, as the pages below it, its privacy policy. #}
+{% block title %}{% if section %}{% set item = section %}{% else %}{% set item = page %}{% endif %}{{ item.title }} · {{ config.title }}{% endblock title %}
+
+{% block content %}
+{% if section %}{% set item = section %}{% else %}{% set item = page %}{% endif %}
+<section>
+  <article class="app">
+    {%- if item.extra.image %}
+    <img src="{{ get_url(path=item.path ~ item.extra.image) | safe }}" alt="" style="max-height: {{ item.extra.image_height }}" />
+    {%- endif %}
+    <h1>{{ item.title }}</h1>
+    {{ item.content | safe }}
+    {%- if item.extra.app_store %}
+    <p><a href="{{ item.extra.app_store | safe }}"><img width="180" src="{{ get_url(path='img/appstore.png') | safe }}" alt="Download on the App Store" /></a></p>
+    {%- endif %}
+  </article>
+</section>
+{% endblock content %}
