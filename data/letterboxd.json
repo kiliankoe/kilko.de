@@ -1356,6 +1356,25 @@
         "liked": true,
         "tmdb_url": "https://www.themoviedb.org/movie/773"
       }
+    },
+    "letterboxd-watch-1629073345": {
+      "id": "letterboxd-watch-1629073345",
+      "date": "2026-12-13T00:00:00.000Z",
+      "url": "https://letterboxd.com/kiliankoe/film/wildwood-2026/",
+      "title": "Wildwood (2026)",
+      "content_html": " <p>Watched on Sunday December 13, 2026.</p>",
+      "content_text": " Watched on Sunday December 13, 2026.",
+      "media": [
+        {
+          "url": "https://a.ltrbxd.com/resized/film-poster/7/0/9/4/6/0/709460-wildwood-2026-0-600-0-900-crop.jpg?v=e0b4be5769",
+          "alt": "Wildwood"
+        }
+      ],
+      "extra": {
+        "rating": 4.5,
+        "liked": true,
+        "tmdb_url": "https://www.themoviedb.org/movie/791523"
+      }
     }
   }
 }
