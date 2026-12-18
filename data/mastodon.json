@@ -608,7 +608,8 @@
         "boosts": 1,
         "replies": 0
       },
-      "stats_updated": "2026-07-27T13:09:30.224Z"
+      "stats_updated": "2026-07-27T13:09:30.224Z",
+      "deleted": true
     },
     "115237938823173392": {
       "id": "115237938823173392",
@@ -1336,6 +1337,19 @@
         "replies": 2
       },
       "stats_updated": "2026-08-29T20:40:44.787Z"
+    },
+    "112495651479693877": {
+      "id": "112495651479693877",
+      "date": "2024-05-24T10:43:36.379Z",
+      "url": "https://chaos.social/@kilian/112495651479693877",
+      "content_html": "<p>Der neue Podcast <a href=\"https://chaos.social/tags/Systemeinstellungen\" class=\"mention hashtag\" rel=\"nofollow noopener\">#<span>Systemeinstellungen</span></a> von <span class=\"h-card\"><a href=\"https://chaos.social/@netzpolitik_feed\" class=\"u-url mention\" rel=\"nofollow noopener\">@<span>netzpolitik_feed</span></a></span> ist wirklich arg zu empfehlen. Beeindruckende Geschichten, augenöffnend und erschreckend. Sehr stark!</p>",
+      "content_text": "Der neue Podcast #Systemeinstellungen von @netzpolitik_feed ist wirklich arg zu empfehlen. Beeindruckende Geschichten, augenöffnend und erschreckend. Sehr stark!",
+      "stats": {
+        "favs": 31,
+        "boosts": 14,
+        "replies": 2
+      },
+      "stats_updated": "2026-12-18T21:42:47.919Z"
     }
   },
   "meta": {
