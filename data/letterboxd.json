@@ -1375,6 +1375,24 @@
         "liked": true,
         "tmdb_url": "https://www.themoviedb.org/movie/791523"
       }
+    },
+    "letterboxd-watch-1638253458": {
+      "id": "letterboxd-watch-1638253458",
+      "date": "2026-12-18T00:00:00.000Z",
+      "url": "https://letterboxd.com/kiliankoe/film/ebenezer-2026/",
+      "title": "Ebenezer (2026)",
+      "content_html": " <p>Watched on Friday December 18, 2026.</p>",
+      "content_text": " Watched on Friday December 18, 2026.",
+      "media": [
+        {
+          "url": "https://a.ltrbxd.com/resized/film-poster/1/4/4/0/0/5/2/1440052-ebenezer-2026-0-600-0-900-crop.jpg?v=f9a47d0baf",
+          "alt": "Ebenezer"
+        }
+      ],
+      "extra": {
+        "rating": 3.5,
+        "tmdb_url": "https://www.themoviedb.org/movie/1567605"
+      }
     }
   }
 }
