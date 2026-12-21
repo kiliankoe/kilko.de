@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" role="img" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13">
+  <!-- Colors follow the site's light and dark scheme (sass/style.scss). -->
+  <style>
+    .bg { fill: #fff; }
+    .box { fill: #fafbfc; stroke: #4183c4; stroke-width: 1.5; }
+    .frame { fill: none; stroke: #999; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #666; stroke-width: 1.5; }
+    .head { fill: #666; }
+    text { fill: #000; text-anchor: middle; }
+    .name { font-weight: 600; font-size: 14px; }
+    .muted { fill: #666; font-size: 12px; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1a1d21; }
+      .box { fill: #20242a; stroke: #6b9cc9; }
+      .frame { stroke: #6d737a; }
+      .line { stroke: #9aa0a6; }
+      .head { fill: #9aa0a6; }
+      text { fill: #fff; }
+      .muted { fill: #9aa0a6; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0 10 5 0 10z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="720" height="210"/>
+
+  <rect class="frame" x="262" y="14" width="444" height="182" rx="10"/>
+  <text class="muted" x="484" y="34">Laptop at the TV</text>
+
+  <rect class="box" x="14" y="80" width="110" height="56" rx="8"/>
+  <text class="name" x="69" y="105">Phone</text>
+  <text class="muted" x="69" y="122">browser</text>
+
+  <rect class="box" x="284" y="80" width="100" height="56" rx="8"/>
+  <text class="name" x="334" y="113">Bridge</text>
+
+  <rect class="box" x="570" y="80" width="118" height="56" rx="8"/>
+  <text class="name" x="629" y="113">UltraStar Play</text>
+
+  <path class="line" d="M124 108H282" marker-end="url(#arrow)"/>
+  <text class="muted" x="193" y="100">HTTPS + WebSocket</text>
+
+  <path class="line" d="M384 96H568" marker-end="url(#arrow)"/>
+  <text class="muted" x="477" y="72">Companion protocol (UDP)</text>
+  <text class="muted" x="477" y="88">one connection per phone</text>
+
+  <path class="line" d="M384 122H568" marker-end="url(#arrow)"/>
+  <text class="muted" x="477" y="140">REST API</text>
+  <text class="muted" x="477" y="156">songs, queue, players</text>
+</svg>
