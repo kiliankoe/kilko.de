@@ -296,9 +296,9 @@
       "id": "25436184481",
       "date": "2026-12-29T21:21:20Z",
       "extra": {
-        "repo_name": "kiliankoe/congress-navigator",
+        "repo_name": "kiliankoe/chaosnavigator",
         "repo": {
-          "name": "kiliankoe/congress-navigator",
+          "name": "kiliankoe/chaosnavigator",
           "description": "👾 Navigate Chaos",
           "language": "TypeScript",
           "stars": 0,
@@ -307,13 +307,14 @@
             "ccc",
             "chaos",
             "chaos-communication-congress",
+            "datenspuren",
             "fahrplan"
           ],
           "license": "MIT"
         }
       },
-      "url": "https://github.com/kiliankoe/congress-navigator",
-      "title": "Open-sourced kiliankoe/congress-navigator"
+      "url": "https://github.com/kiliankoe/chaosnavigator",
+      "title": "Open-sourced kiliankoe/chaosnavigator"
     }
   },
   "meta": {
@@ -494,6 +495,21 @@
           "ccc",
           "chaos",
           "chaos-communication-congress",
+          "fahrplan"
+        ],
+        "license": "MIT"
+      },
+      "kiliankoe/chaosnavigator": {
+        "name": "kiliankoe/chaosnavigator",
+        "description": "👾 Navigate Chaos",
+        "language": "TypeScript",
+        "stars": 0,
+        "forks": 0,
+        "topics": [
+          "ccc",
+          "chaos",
+          "chaos-communication-congress",
+          "datenspuren",
           "fahrplan"
         ],
         "license": "MIT"
