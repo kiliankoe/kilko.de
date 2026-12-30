@@ -291,6 +291,29 @@
       },
       "url": "https://github.com/kiliankoe/cityscape",
       "title": "Open-sourced kiliankoe/cityscape"
+    },
+    "25436184481": {
+      "id": "25436184481",
+      "date": "2026-12-29T21:21:20Z",
+      "extra": {
+        "repo_name": "kiliankoe/congress-navigator",
+        "repo": {
+          "name": "kiliankoe/congress-navigator",
+          "description": "👾 Navigate Chaos",
+          "language": "TypeScript",
+          "stars": 0,
+          "forks": 0,
+          "topics": [
+            "ccc",
+            "chaos",
+            "chaos-communication-congress",
+            "fahrplan"
+          ],
+          "license": "MIT"
+        }
+      },
+      "url": "https://github.com/kiliankoe/congress-navigator",
+      "title": "Open-sourced kiliankoe/congress-navigator"
     }
   },
   "meta": {
@@ -460,6 +483,20 @@
           "dresden",
           "geodata"
         ]
+      },
+      "kiliankoe/congress-navigator": {
+        "name": "kiliankoe/congress-navigator",
+        "description": "👾 Navigate Chaos",
+        "language": "TypeScript",
+        "stars": 0,
+        "forks": 0,
+        "topics": [
+          "ccc",
+          "chaos",
+          "chaos-communication-congress",
+          "fahrplan"
+        ],
+        "license": "MIT"
       }
     }
   }
