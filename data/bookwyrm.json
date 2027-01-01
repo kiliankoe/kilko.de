@@ -5014,6 +5014,70 @@
           "alt": "Suzie Miller: Inter Alia (Hardcover, Deutsch language, Kjona Verlag GmbH)"
         }
       ]
+    },
+    "13462969": {
+      "id": "13462969",
+      "date": "2027-01-01T16:38:04.000Z",
+      "url": "https://bookwyrm.social/user/kilian/generatednote/13462969",
+      "title": "Piranesi by Susanna Clarke",
+      "extra": {
+        "book_id": "5990",
+        "book": "Piranesi",
+        "author": "Susanna Clarke",
+        "description": "<p><strong>From the <em>New York Times</em> bestselling author of <em>Jonathan Strange &amp; Mr. Norrell</em>, an intoxicating, hypnotic new novel set in a dreamlike alternative reality.</strong></p>\n<p>Piranesi's house is no ordinary building; its rooms are infinite, its corridors endless, its walls are lined with thousands upon thousands of statues, each one different from all the others. Within the labyrinth of halls an ocean is imprisoned; waves thunder up staircases, rooms are flooded in an instant. But Piranesi is not afraid; he understands the tides as he understands the pattern of the labyrinth itself. He lives to explore the house.</p>\n<p>There is one other person in the house--a man called The Other, who visits Piranesi twice a week and asks for help with research into A Great and Secret Knowledge. But as Piranesi explores, evidence emerges of another person, and a terrible truth begins to unravel, revealing a world beyond the one Piranesi has always known.</p>\n<p>For readers of Neil Gaiman's <em>The Ocean at the End of the Lane</em> and fans of Madeline Miller's <em>Circe</em>, <em>Piranesi</em> introduces an astonishing new world, an infinite labyrinth full of startling images of surreal beauty, haunted by the tides and the clouds.</p>\n<p>This description comes from the publisher.</p>",
+        "published_date": "2021-09-28",
+        "publishers": [
+          "Bloomsbury Publishing"
+        ],
+        "languages": [
+          "English"
+        ],
+        "isbn13": "9781635575637",
+        "openlibrary_url": "https://openlibrary.org/books/OL28300471M",
+        "inventaire_url": "https://inventaire.io/entity/isbn:9781635575637",
+        "authors": [
+          "Susanna Clarke"
+        ]
+      },
+      "media": [
+        {
+          "url": "https://bookwyrm-social.sfo3.digitaloceanspaces.com/images/covers/05c3a7a9-7c09-4df0-95fb-cc1034613057.jpeg",
+          "alt": "Susanna Clarke: Piranesi (Paperback, 2021, Bloomsbury Publishing)"
+        }
+      ],
+      "collapsed_into": "13462980"
+    },
+    "13462980": {
+      "id": "13462980",
+      "date": "2027-01-01T16:39:02.000Z",
+      "url": "https://bookwyrm.social/user/kilian/reviewrating/13462980",
+      "title": "Piranesi by Susanna Clarke",
+      "extra": {
+        "rating": 4.5,
+        "book_id": "5990",
+        "book": "Piranesi",
+        "description": "<p><strong>From the <em>New York Times</em> bestselling author of <em>Jonathan Strange &amp; Mr. Norrell</em>, an intoxicating, hypnotic new novel set in a dreamlike alternative reality.</strong></p>\n<p>Piranesi's house is no ordinary building; its rooms are infinite, its corridors endless, its walls are lined with thousands upon thousands of statues, each one different from all the others. Within the labyrinth of halls an ocean is imprisoned; waves thunder up staircases, rooms are flooded in an instant. But Piranesi is not afraid; he understands the tides as he understands the pattern of the labyrinth itself. He lives to explore the house.</p>\n<p>There is one other person in the house--a man called The Other, who visits Piranesi twice a week and asks for help with research into A Great and Secret Knowledge. But as Piranesi explores, evidence emerges of another person, and a terrible truth begins to unravel, revealing a world beyond the one Piranesi has always known.</p>\n<p>For readers of Neil Gaiman's <em>The Ocean at the End of the Lane</em> and fans of Madeline Miller's <em>Circe</em>, <em>Piranesi</em> introduces an astonishing new world, an infinite labyrinth full of startling images of surreal beauty, haunted by the tides and the clouds.</p>\n<p>This description comes from the publisher.</p>",
+        "published_date": "2021-09-28",
+        "publishers": [
+          "Bloomsbury Publishing"
+        ],
+        "languages": [
+          "English"
+        ],
+        "isbn13": "9781635575637",
+        "openlibrary_url": "https://openlibrary.org/books/OL28300471M",
+        "inventaire_url": "https://inventaire.io/entity/isbn:9781635575637",
+        "authors": [
+          "Susanna Clarke"
+        ],
+        "author": "Susanna Clarke"
+      },
+      "media": [
+        {
+          "url": "https://bookwyrm-social.sfo3.digitaloceanspaces.com/images/covers/05c3a7a9-7c09-4df0-95fb-cc1034613057.jpeg",
+          "alt": "Susanna Clarke: Piranesi (Paperback, 2021, Bloomsbury Publishing)"
+        }
+      ]
     }
   },
   "meta": {
@@ -5097,6 +5161,26 @@
         "inventaire_url": "https://inventaire.io/entity/isbn:9781451666175",
         "authors": [
           "Allie Brosh"
+        ]
+      },
+      "5990": {
+        "cover": {
+          "url": "https://bookwyrm-social.sfo3.digitaloceanspaces.com/images/covers/05c3a7a9-7c09-4df0-95fb-cc1034613057.jpeg",
+          "alt": "Susanna Clarke: Piranesi (Paperback, 2021, Bloomsbury Publishing)"
+        },
+        "description": "<p><strong>From the <em>New York Times</em> bestselling author of <em>Jonathan Strange &amp; Mr. Norrell</em>, an intoxicating, hypnotic new novel set in a dreamlike alternative reality.</strong></p>\n<p>Piranesi's house is no ordinary building; its rooms are infinite, its corridors endless, its walls are lined with thousands upon thousands of statues, each one different from all the others. Within the labyrinth of halls an ocean is imprisoned; waves thunder up staircases, rooms are flooded in an instant. But Piranesi is not afraid; he understands the tides as he understands the pattern of the labyrinth itself. He lives to explore the house.</p>\n<p>There is one other person in the house--a man called The Other, who visits Piranesi twice a week and asks for help with research into A Great and Secret Knowledge. But as Piranesi explores, evidence emerges of another person, and a terrible truth begins to unravel, revealing a world beyond the one Piranesi has always known.</p>\n<p>For readers of Neil Gaiman's <em>The Ocean at the End of the Lane</em> and fans of Madeline Miller's <em>Circe</em>, <em>Piranesi</em> introduces an astonishing new world, an infinite labyrinth full of startling images of surreal beauty, haunted by the tides and the clouds.</p>\n<p>This description comes from the publisher.</p>",
+        "published_date": "2021-09-28",
+        "publishers": [
+          "Bloomsbury Publishing"
+        ],
+        "languages": [
+          "English"
+        ],
+        "isbn13": "9781635575637",
+        "openlibrary_url": "https://openlibrary.org/books/OL28300471M",
+        "inventaire_url": "https://inventaire.io/entity/isbn:9781635575637",
+        "authors": [
+          "Susanna Clarke"
         ]
       },
       "6679": {
@@ -7488,7 +7572,8 @@
       "https://bookwyrm.social/author/47852": "Liv Strömquist",
       "https://bookwyrm.social/author/295292": "Suzie Miller",
       "https://bookwyrm.social/author/134583": "John Green",
-      "https://bookwyrm.social/author/41380": "David Mitchell"
+      "https://bookwyrm.social/author/41380": "David Mitchell",
+      "https://bookwyrm.social/author/417": "Susanna Clarke"
     }
   }
 }
